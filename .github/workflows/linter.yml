@@ -9,8 +9,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     env:
-      TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name 
-        }}
+      TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+      
     steps:
     - uses: actions/checkout@v4
       with:
@@ -56,7 +56,7 @@ jobs:
           | tr ' ' '\n' \
           | grep -v 'src/crewai/cli/templates/' \
           | grep -v '/tests/' \
-          | xargs -I{} uv run ruff check "{}"
+          | xargs -I{} uv run ruff check --force-exclude "{}"
 
     - name: Save uv caches
       if: steps.cache-restore.outputs.cache-hit != 'true'
