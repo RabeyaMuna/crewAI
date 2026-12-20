@@ -27,11 +27,13 @@ jobs:
         enable-cache: true
 
     - name: Set up Python ${{ matrix.python-version }}
-      run: uv python install ${{ matrix.python-version }}
+      # newest 3.12 patch release (3.12.16) breaks vcrpy's mock.patch use ("Patch is already started");
+      # install a 3.12 patch release from before that change
+      run: uv python install ${{ matrix.python-version == '3.12' && '3.12.13' || matrix.python-version }}
 
     - name: Install the project
       run: uv sync --dev --all-extras
 
     - name: Run tests
       run: uv run pytest --block-network --timeout=60 -vv
-    
+      
