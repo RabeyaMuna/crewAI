@@ -7,6 +7,8 @@ permissions:
 
 env:
   OPENAI_API_KEY: fake-api-key
+  # use the model list bundled with the locked litellm, not the live one it downloads at import
+  LITELLM_LOCAL_MODEL_COST_MAP: 'True'
   PYTHONUNBUFFERED: 1
 
 jobs:
@@ -48,3 +50,4 @@ jobs:
           --durations=10 \
           -n auto \
           --maxfail=3
+        
