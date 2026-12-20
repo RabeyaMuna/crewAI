@@ -7,6 +7,8 @@ permissions:
 
 env:
   OPENAI_API_KEY: fake-api-key
+  # use the model list bundled with the locked litellm, not the live one it downloads at import
+  LITELLM_LOCAL_MODEL_COST_MAP: 'True'
 
 jobs:
   tests:
@@ -32,3 +34,4 @@ jobs:
 
     - name: Run tests
       run: uv run pytest --block-network --timeout=60 -vv
+      
