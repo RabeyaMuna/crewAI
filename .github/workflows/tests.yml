@@ -1,12 +1,14 @@
 name: Run Tests
 
-on: [pull_request]
+on: push
 
 permissions:
   contents: write
 
 env:
   OPENAI_API_KEY: fake-api-key
+  # use the model list bundled with the locked litellm, not the live one it downloads at import
+  LITELLM_LOCAL_MODEL_COST_MAP: 'True'
 
 jobs:
   tests:
@@ -16,19 +18,22 @@ jobs:
       matrix:
         python-version: ['3.10', '3.11', '3.12']
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
-        with:
-          enable-cache: true
+    - name: Install uv
+      uses: astral-sh/setup-uv@v3
+      with:
+        enable-cache: true
 
-      - name: Set up Python ${{ matrix.python-version }}
-        run: uv python install ${{ matrix.python-version }}
+    - name: Set up Python ${{ matrix.python-version }}
+      # newest 3.12 patch release (3.12.16) breaks vcrpy's mock.patch use ("Patch is already started");
+      # install a 3.12 patch release from before that change
+      run: uv python install ${{ matrix.python-version == '3.12' && '3.12.13' ||
+        matrix.python-version }}
 
-      - name: Install the project
-        run: uv sync --dev --all-extras
+    - name: Install the project
+      run: uv sync --dev --all-extras
 
-      - name: Run tests
-        run: uv run pytest --block-network --timeout=60 -vv
+    - name: Run tests
+      run: uv run pytest --block-network --timeout=60 -vv
